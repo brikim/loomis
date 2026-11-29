@@ -65,7 +65,8 @@ namespace loomis
       std::string_view path,
       std::size_t maxItems,
       const TmdbQueryParams& params,
-      bool randomize)
+      bool randomizeSearch,
+      bool randomizeOrder)
    {
       std::vector<int64_t> items;
       items.reserve(maxItems);
@@ -89,7 +90,7 @@ namespace loomis
       std::vector<int32_t> pageOrder(static_cast<std::size_t>(totalAvailablePages));
       std::iota(pageOrder.begin(), pageOrder.end(), FIRST_TMDB_PAGE);
 
-      if (randomize)
+      if (randomizeSearch)
       {
          static thread_local std::mt19937 rng(std::random_device{}());
          std::ranges::shuffle(pageOrder, rng);
@@ -122,11 +123,11 @@ namespace loomis
          if (items.size() >= maxItems)
             break;
 
-         if (!randomize && pageResult->items.empty())
+         if (!randomizeSearch && pageResult->items.empty())
             break;
       }
 
-      if (randomize && !items.empty())
+      if (randomizeOrder && !items.empty())
       {
          static thread_local std::mt19937 rng(std::random_device{}());
          std::ranges::shuffle(items, rng);

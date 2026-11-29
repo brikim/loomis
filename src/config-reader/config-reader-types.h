@@ -121,7 +121,8 @@ namespace loomis
       std::string voteCountGte;
       std::string voteCountLte;
       std::string sortBy;
-      bool randomize{false};
+      bool randomizeSearch{false};
+      bool randomizeOrder{false};
 
       struct glaze
       {
@@ -134,7 +135,8 @@ namespace loomis
             "vote_count_gte", &TmdbPlaylistDiscoverConfig::voteCountGte,
             "vote_count_lte", &TmdbPlaylistDiscoverConfig::voteCountLte,
             "sort_by", &TmdbPlaylistDiscoverConfig::sortBy,
-            "randomize", &TmdbPlaylistDiscoverConfig::randomize
+            "randomize_search", &TmdbPlaylistDiscoverConfig::randomizeSearch,
+            "randomize_order", &TmdbPlaylistDiscoverConfig::randomizeOrder
          );
          // clang-format on
       };

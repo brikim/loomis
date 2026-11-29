@@ -33,7 +33,8 @@ namespace loomis
          std::string_view path,
          std::size_t maxItems,
          const TmdbQueryParams& params = {},
-         bool randomize = false);
+         bool randomizeSearch = false,
+         bool randomizeOrder = false);
 
    private:
       [[nodiscard]] std::optional<std::string> GetResponse(

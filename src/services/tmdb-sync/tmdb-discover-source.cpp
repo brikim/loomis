@@ -42,6 +42,7 @@ namespace loomis
          DISCOVER_MOVIE_ENDPOINT,
          maxItems,
          params,
-         discover_.randomize);
+         discover_.randomizeSearch,
+         discover_.randomizeOrder);
    }
 } // namespace loomis
