@@ -11,8 +11,9 @@ namespace loomis
       constexpr std::string_view DEFAULT_SORT{"popularity.desc"};
    } // namespace
 
-   TmdbDiscoverSource::TmdbDiscoverSource(TmdbPlaylistDiscoverConfig discover)
+   TmdbDiscoverSource::TmdbDiscoverSource(TmdbPlaylistDiscoverConfig discover, std::string originalLanguage)
       : discover_(std::move(discover))
+      , originalLanguage_(std::move(originalLanguage))
    {
    }
 
@@ -37,6 +38,8 @@ namespace loomis
          params.emplace_back("vote_count.gte", discover_.voteCountGte);
       if (!discover_.voteCountLte.empty())
          params.emplace_back("vote_count.lte", discover_.voteCountLte);
+      if (!originalLanguage_.empty())
+         params.emplace_back("with_original_language", originalLanguage_);
 
       return client.GetMediaItems(
          DISCOVER_MOVIE_ENDPOINT,

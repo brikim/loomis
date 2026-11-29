@@ -97,13 +97,12 @@ namespace loomis
             !discover.voteAverageGte.empty() ||
             !discover.voteAverageLte.empty() ||
             !discover.voteCountGte.empty() ||
-            !discover.voteCountLte.empty() ||
-            !discover.sortBy.empty();
+            !discover.voteCountLte.empty();
 
          if (!hasCriteria)
          {
             logger.LogError(
-               "{}{} discover filter has no criteria. Provide keywords, vote average/count filters, or a sort order.",
+               "{}{} discover filter has no criteria. Provide keywords, vote average/count filters",
                dryRunText,
                warp::GetTag("playlist", config.name));
             return false;
@@ -122,6 +121,19 @@ namespace loomis
       const auto createMediaListSource = [](std::string endpoint) {
          return std::make_unique<TmdbMediaListSource>(std::move(endpoint));
       };
+
+      if (config.originalLanguage && !config.originalLanguage->empty())
+      {
+         bool languageSupported = playlistType == TmdbPlaylistType::Discover || playlistType == TmdbPlaylistType::Genre;
+         if (!languageSupported)
+         {
+            logger.LogWarning(
+               "{}{} has 'original_language' configured, but {} does not support server-side language filtering in TMDB. It will be ignored.",
+               dryRunText,
+               warp::GetTag("playlist type", config.name),
+               config.type);
+         }
+      }
 
       switch (playlistType)
       {
@@ -145,12 +157,17 @@ namespace loomis
       case TmdbPlaylistType::Genre:
          if (!ValidateGenreConfig(config, logger, dryRunText))
             return std::nullopt;
-         return std::make_unique<TmdbGenreSource>(*config.genre);
+         return std::make_unique<TmdbGenreSource>(
+            *config.genre,
+            config.originalLanguage.value_or(""));
 
-      case TmdbPlaylistType::Discover:
+      case TmdbPlaylistType::Discover: {
          if (!ValidateDiscoverConfig(config, logger, dryRunText))
             return std::nullopt;
-         return std::make_unique<TmdbDiscoverSource>(*config.discover);
+         return std::make_unique<TmdbDiscoverSource>(
+            *config.discover,
+            config.originalLanguage.value_or(""));
+      }
 
       default:
          logger.LogError(

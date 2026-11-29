@@ -153,6 +153,7 @@ namespace loomis
       std::optional<std::size_t> maxItems;
       std::optional<std::size_t> maxItemsMultiplier;
       std::optional<uint32_t> refreshHours;
+      std::optional<std::string> originalLanguage;
       std::vector<TmdbPlaylistPlexServerConfig> plexServers;
       std::vector<TmdbPlaylistEmbyServerConfig> embyServers;
 
@@ -168,6 +169,7 @@ namespace loomis
             "max_items", &TmdbPlaylistConfig::maxItems,
             "max_items_multiplier", &TmdbPlaylistConfig::maxItemsMultiplier,
             "refresh_hours", &TmdbPlaylistConfig::refreshHours,
+            "original_language", &TmdbPlaylistConfig::originalLanguage,
             "plex", &TmdbPlaylistConfig::plexServers,
             "emby", &TmdbPlaylistConfig::embyServers
          );

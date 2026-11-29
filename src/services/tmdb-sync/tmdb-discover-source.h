@@ -9,7 +9,7 @@ namespace loomis
    class TmdbDiscoverSource final : public TmdbMediaSource
    {
    public:
-      explicit TmdbDiscoverSource(TmdbPlaylistDiscoverConfig discover);
+      explicit TmdbDiscoverSource(TmdbPlaylistDiscoverConfig discover, std::string originalLanguage = {});
 
       [[nodiscard]] std::optional<std::vector<int64_t>> Fetch(
          TmdbClient& client,
@@ -17,5 +17,6 @@ namespace loomis
 
    private:
       TmdbPlaylistDiscoverConfig discover_;
+      std::string originalLanguage_;
    };
 } // namespace loomis
