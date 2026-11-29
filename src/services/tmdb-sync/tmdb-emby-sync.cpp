@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 
 namespace loomis
@@ -39,13 +40,18 @@ namespace loomis
                movieItemIds.try_emplace(*embyItem.tmdbId, embyItem.id);
          }
 
+         std::unordered_set<std::string_view> seenEmbyItemIds;
+         seenEmbyItemIds.reserve(tmdbIdViews.size());
          std::vector<std::string> itemIds;
          itemIds.reserve(tmdbIds.size());
          for (const auto tmdbIdView : tmdbIdViews)
          {
             if (auto matchingItem = movieItemIds.find(tmdbIdView);
                 matchingItem != movieItemIds.end())
-               itemIds.emplace_back(matchingItem->second);
+            {
+               if (seenEmbyItemIds.emplace(matchingItem->second).second)
+                  itemIds.emplace_back(matchingItem->second);
+            }
          }
          return itemIds;
       }
@@ -104,6 +110,9 @@ namespace loomis
                embyApi->GetPrettyName());
             continue;
          }
+
+         if (config.maxItems && itemIds.size() > *config.maxItems)
+            itemIds.resize(*config.maxItems);
 
          if (auto stats = playlistSync_.Sync(*embyApi, config.name, itemIds))
             syncLogEntries.emplace_back(

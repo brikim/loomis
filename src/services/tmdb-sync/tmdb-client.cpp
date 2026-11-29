@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <glaze/glaze.hpp>
+#include <numeric>
+#include <random>
 #include <unordered_set>
 #include <utility>
 
@@ -62,7 +64,8 @@ namespace loomis
    std::optional<std::vector<int64_t>> TmdbClient::GetMediaItems(
       std::string_view path,
       std::size_t maxItems,
-      const TmdbQueryParams& params)
+      const TmdbQueryParams& params,
+      bool randomize)
    {
       std::vector<int64_t> items;
       items.reserve(maxItems);
@@ -73,39 +76,64 @@ namespace loomis
       std::unordered_set<int64_t> seenItems;
       seenItems.reserve(maxItems);
 
-      int32_t currentPage{FIRST_TMDB_PAGE};
+      const auto firstResponse = GetResponse(path, params, FIRST_TMDB_PAGE);
+      if (!firstResponse)
+         return std::nullopt;
 
-      // Returns early when maxItems is reached; MAX_TMDB_PAGE is only a safety cap.
-      while (currentPage <= MAX_TMDB_PAGE)
+      auto firstPageResult = ParseMediaItems(*firstResponse);
+      if (!firstPageResult)
+         return std::nullopt;
+
+      const int32_t totalAvailablePages = std::clamp(firstPageResult->totalPages, FIRST_TMDB_PAGE, MAX_TMDB_PAGE);
+
+      std::vector<int32_t> pageOrder(static_cast<std::size_t>(totalAvailablePages));
+      std::iota(pageOrder.begin(), pageOrder.end(), FIRST_TMDB_PAGE);
+
+      if (randomize)
       {
-         const auto response = GetResponse(path, params, currentPage);
-         if (!response)
-            return std::nullopt;
+         static thread_local std::mt19937 rng(std::random_device{}());
+         std::ranges::shuffle(pageOrder, rng);
+      }
 
-         auto pageResult = ParseMediaItems(*response);
-         if (!pageResult)
-            return std::nullopt;
+      for (const int32_t page : pageOrder)
+      {
+         std::optional<TmdbPageResult> pageResult;
+         if (page == FIRST_TMDB_PAGE && firstPageResult)
+         {
+            pageResult = std::move(firstPageResult);
+         }
+         else
+         {
+            const auto response = GetResponse(path, params, page);
+            if (!response)
+               return std::nullopt;
+
+            pageResult = ParseMediaItems(*response);
+            if (!pageResult)
+               return std::nullopt;
+         }
 
          for (const auto item : pageResult->items)
          {
             if (seenItems.emplace(item).second)
                items.emplace_back(item);
-
-            if (items.size() >= maxItems)
-               return items;
          }
 
-         if (pageResult->items.empty() || currentPage >= pageResult->totalPages)
-            return items;
+         if (items.size() >= maxItems)
+            break;
 
-         ++currentPage;
+         if (!randomize && pageResult->items.empty())
+            break;
       }
 
-      logger_.LogWarning(
-         "{}Reached TMDB's page limit with {} of {} requested media items.",
-         dryRunText_,
-         items.size(),
-         maxItems);
+      if (randomize && !items.empty())
+      {
+         static thread_local std::mt19937 rng(std::random_device{}());
+         std::ranges::shuffle(items, rng);
+      }
+
+      if (items.size() > maxItems)
+         items.resize(maxItems);
 
       return items;
    }

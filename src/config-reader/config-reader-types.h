@@ -116,13 +116,25 @@ namespace loomis
    {
       std::string withKeywords;
       std::string withoutKeywords;
+      std::string voteAverageGte;
+      std::string voteAverageLte;
+      std::string voteCountGte;
+      std::string voteCountLte;
+      std::string sortBy;
+      bool randomize{false};
 
       struct glaze
       {
          // clang-format off
          static constexpr auto value = glz::object(
             "with_keywords", &TmdbPlaylistDiscoverConfig::withKeywords,
-            "without_keywords", &TmdbPlaylistDiscoverConfig::withoutKeywords
+            "without_keywords", &TmdbPlaylistDiscoverConfig::withoutKeywords,
+            "vote_average_gte", &TmdbPlaylistDiscoverConfig::voteAverageGte,
+            "vote_average_lte", &TmdbPlaylistDiscoverConfig::voteAverageLte,
+            "vote_count_gte", &TmdbPlaylistDiscoverConfig::voteCountGte,
+            "vote_count_lte", &TmdbPlaylistDiscoverConfig::voteCountLte,
+            "sort_by", &TmdbPlaylistDiscoverConfig::sortBy,
+            "randomize", &TmdbPlaylistDiscoverConfig::randomize
          );
          // clang-format on
       };
@@ -137,6 +149,7 @@ namespace loomis
       std::optional<TmdbPlaylistDiscoverConfig> discover;
       // Optional here so playlist validation can reject a missing config value.
       std::optional<std::size_t> maxItems;
+      std::optional<uint32_t> refreshHours;
       std::vector<TmdbPlaylistPlexServerConfig> plexServers;
       std::vector<TmdbPlaylistEmbyServerConfig> embyServers;
 
@@ -150,6 +163,7 @@ namespace loomis
             "genre", &TmdbPlaylistConfig::genre,
             "discover", &TmdbPlaylistConfig::discover,
             "max_items", &TmdbPlaylistConfig::maxItems,
+            "refresh_hours", &TmdbPlaylistConfig::refreshHours,
             "plex", &TmdbPlaylistConfig::plexServers,
             "emby", &TmdbPlaylistConfig::embyServers
          );

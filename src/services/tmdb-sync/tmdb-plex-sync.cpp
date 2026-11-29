@@ -41,13 +41,18 @@ namespace loomis
                itemIdsByTmdbId.try_emplace(*plexItem.tmdbId, plexItem.ratingKey);
          }
 
+         std::unordered_set<std::string_view> seenRatingKeys;
+         seenRatingKeys.reserve(tmdbIdViews.size());
          std::vector<std::string> itemIds;
          itemIds.reserve(tmdbIds.size());
          for (const auto tmdbIdView : tmdbIdViews)
          {
             if (auto matchingItem = itemIdsByTmdbId.find(tmdbIdView);
                 matchingItem != itemIdsByTmdbId.end())
-               itemIds.emplace_back(matchingItem->second);
+            {
+               if (seenRatingKeys.emplace(matchingItem->second).second)
+                  itemIds.emplace_back(matchingItem->second);
+            }
          }
          return itemIds;
       }
@@ -117,6 +122,9 @@ namespace loomis
                plexApi->GetPrettyName());
             continue;
          }
+
+         if (config.maxItems && itemIds.size() > *config.maxItems)
+            itemIds.resize(*config.maxItems);
 
          if (auto stats = collectionSync_.Sync(*plexApi, serverConfig.library, config.name, itemIds))
             syncLogEntries.emplace_back(

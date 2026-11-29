@@ -32,7 +32,8 @@ namespace loomis
       [[nodiscard]] std::optional<std::vector<int64_t>> GetMediaItems(
          std::string_view path,
          std::size_t maxItems,
-         const TmdbQueryParams& params = {});
+         const TmdbQueryParams& params = {},
+         bool randomize = false);
 
    private:
       [[nodiscard]] std::optional<std::string> GetResponse(

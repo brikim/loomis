@@ -8,7 +8,9 @@
 
 #include "config-reader/config-reader-types.h"
 
+#include <chrono>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -43,5 +45,6 @@ namespace loomis
       TmdbPlexSync plexSync_;
       ServiceLogger logger_;
       std::string_view dryRunText_;
+      std::optional<std::chrono::steady_clock::time_point> lastUpdated_;
    };
 } // namespace loomis

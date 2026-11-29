@@ -17,6 +17,8 @@ namespace loomis
 {
    namespace
    {
+      constexpr std::size_t TMDB_CANDIDATE_MULTIPLIER{5U};
+
       struct SyncLogGroup
       {
          TmdbSyncStats stats;
@@ -105,6 +107,15 @@ namespace loomis
          return std::nullopt;
       }
 
+      if (config.refreshHours && *config.refreshHours == 0)
+      {
+         logger.LogError(
+            "{}{}'s 'refresh_hours' must be greater than 0.",
+            dryRunText,
+            warp::GetTag("playlist", config.name));
+         return std::nullopt;
+      }
+
       auto mediaSource = CreateTmdbMediaSource(config, *playlistType, logger, dryRunText);
       if (!mediaSource)
          return std::nullopt;
@@ -137,7 +148,15 @@ namespace loomis
 
    void TmdbPlaylist::Sync()
    {
-      const auto mediaItems = mediaSource_->Fetch(*tmdbClient_, *config_.maxItems);
+      if (config_.refreshHours && lastUpdated_)
+      {
+         const auto elapsed = std::chrono::steady_clock::now() - *lastUpdated_;
+         if (elapsed < std::chrono::hours(*config_.refreshHours))
+            return;
+      }
+
+      const std::size_t candidateCount = *config_.maxItems * TMDB_CANDIDATE_MULTIPLIER;
+      const auto mediaItems = mediaSource_->Fetch(*tmdbClient_, candidateCount);
       if (!mediaItems)
       {
          logger_.LogError(
@@ -164,5 +183,7 @@ namespace loomis
          std::make_move_iterator(plexSyncLogEntries.begin()),
          std::make_move_iterator(plexSyncLogEntries.end()));
       LogSyncResults(syncLogEntries, logger_, dryRunText_, config_.name);
+
+      lastUpdated_ = std::chrono::steady_clock::now();
    }
 } // namespace loomis

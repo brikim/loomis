@@ -84,16 +84,26 @@ namespace loomis
          if (!config.discover.has_value())
          {
             logger.LogError(
-               "{}{} has no discover filters given. Expected a discover object with 'with_keywords' and/or 'without_keywords' values.",
+               "{}{} has no discover filters given. Expected a discover object with criteria.",
                dryRunText,
                warp::GetTag("playlist", config.name));
             return false;
          }
 
-         if (config.discover->withKeywords.empty() && config.discover->withoutKeywords.empty())
+         const auto& discover = *config.discover;
+         const bool hasCriteria =
+            !discover.withKeywords.empty() ||
+            !discover.withoutKeywords.empty() ||
+            !discover.voteAverageGte.empty() ||
+            !discover.voteAverageLte.empty() ||
+            !discover.voteCountGte.empty() ||
+            !discover.voteCountLte.empty() ||
+            !discover.sortBy.empty();
+
+         if (!hasCriteria)
          {
             logger.LogError(
-               "{}{} discover filter has no values. Provide at least one 'with_keywords' or 'without_keywords' keyword id.",
+               "{}{} discover filter has no criteria. Provide keywords, vote average/count filters, or a sort order.",
                dryRunText,
                warp::GetTag("playlist", config.name));
             return false;
