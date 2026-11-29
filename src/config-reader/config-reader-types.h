@@ -149,6 +149,7 @@ namespace loomis
       std::optional<TmdbPlaylistDiscoverConfig> discover;
       // Optional here so playlist validation can reject a missing config value.
       std::optional<std::size_t> maxItems;
+      std::optional<std::size_t> maxItemsMultiplier;
       std::optional<uint32_t> refreshHours;
       std::vector<TmdbPlaylistPlexServerConfig> plexServers;
       std::vector<TmdbPlaylistEmbyServerConfig> embyServers;
@@ -163,6 +164,7 @@ namespace loomis
             "genre", &TmdbPlaylistConfig::genre,
             "discover", &TmdbPlaylistConfig::discover,
             "max_items", &TmdbPlaylistConfig::maxItems,
+            "max_items_multiplier", &TmdbPlaylistConfig::maxItemsMultiplier,
             "refresh_hours", &TmdbPlaylistConfig::refreshHours,
             "plex", &TmdbPlaylistConfig::plexServers,
             "emby", &TmdbPlaylistConfig::embyServers

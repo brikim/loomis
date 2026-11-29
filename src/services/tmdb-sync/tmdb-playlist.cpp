@@ -17,7 +17,7 @@ namespace loomis
 {
    namespace
    {
-      constexpr std::size_t TMDB_CANDIDATE_MULTIPLIER{5U};
+      constexpr std::size_t TMDB_CANDIDATE_MULTIPLIER{4U};
 
       struct SyncLogGroup
       {
@@ -155,7 +155,8 @@ namespace loomis
             return;
       }
 
-      const std::size_t candidateCount = *config_.maxItems * TMDB_CANDIDATE_MULTIPLIER;
+      size_t maxItemsMultiplier = config_.maxItemsMultiplier ? *config_.maxItemsMultiplier : TMDB_CANDIDATE_MULTIPLIER;
+      const std::size_t candidateCount = *config_.maxItems * maxItemsMultiplier;
       const auto mediaItems = mediaSource_->Fetch(*tmdbClient_, candidateCount);
       if (!mediaItems)
       {
